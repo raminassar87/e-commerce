@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "E-Commerce — Cart Checkout + Mock Payment",
+    "description": "Collection for the Cart Checkout + Mock Payment System assessment.\n\nFlow:\n1. Create Cart\n2. Add Item(s)\n3. Checkout → get orderId\n4. Start Payment → get providerPaymentId\n5. Confirm or Fail via Mock Provider\n6. Check Order status",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "cartId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "providerPaymentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+
+    {
+      "name": "Cart",
+      "description": "Manage carts and items. A cart must be OPEN to add items. Checkout locks the cart and creates an Order.",
+      "item": [
+        {
+          "name": "Create Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('cartId', json.cartId);",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns cartId', () => pm.expect(json.cartId).to.be.a('number'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/carts",
+              "host": ["{{baseUrl}}"],
+              "path": ["carts"]
+            },
+            "description": "Creates a new cart with status OPEN. Saves the returned cartId into the collection variable."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"cartId\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Item to Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('itemCount incremented', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.itemCount).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"PROD-1\",\n  \"quantity\": 2,\n  \"price\": 49.99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["carts", "{{cartId}}", "items"]
+            },
+            "description": "Adds an item to the cart. Cart must be in OPEN status.\n\nFields:\n- productId (string, required)\n- quantity (int, min 1)\n- price (decimal, min 0.01)"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"cartId\": 1,\n  \"itemCount\": 1\n}"
+            },
+            {
+              "name": "409 Cart already checked out",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"Cannot add items to a checked-out cart\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Second Item (optional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"PROD-2\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["carts", "{{cartId}}", "items"]
+            },
+            "description": "Adds a second item to verify totals at checkout."
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', json.orderId);",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Order status is CREATED', () => pm.expect(json.status).to.eql('CREATED'));",
+                  "pm.test('Returns orderId', () => pm.expect(json.orderId).to.be.a('number'));",
+                  "pm.test('Returns totalAmount', () => pm.expect(json.totalAmount).to.be.a('number'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["carts", "{{cartId}}", "checkout"]
+            },
+            "description": "Locks the cart (status → CHECKED_OUT) and creates an Order in CREATED state. Returns the new orderId and total amount."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"orderId\": 1,\n  \"status\": \"CREATED\",\n  \"totalAmount\": 119.97\n}"
+            },
+            {
+              "name": "409 Cart already checked out",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"Cart is already checked out\"\n}"
+            },
+            {
+              "name": "409 Empty cart",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"Cannot checkout an empty cart\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Orders",
+      "description": "Retrieve order state and initiate payment. Valid states: CREATED → PENDING_PAYMENT → PAID | PAYMENT_FAILED → PENDING_PAYMENT (retry) | CANCELLED.",
+      "item": [
+        {
+          "name": "Get Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has status field', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.be.oneOf(['CREATED','PENDING_PAYMENT','PAYMENT_FAILED','PAID','CANCELLED']);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}"]
+            },
+            "description": "Returns the current state of an order."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"orderId\": 1,\n  \"status\": \"CREATED\",\n  \"totalAmount\": 119.97,\n  \"createdAt\": \"2026-04-16T18:00:00\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"error\": \"Order not found: 99\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('providerPaymentId', json.providerPaymentId);",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns providerPaymentId', () => pm.expect(json.providerPaymentId).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/payment/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "payment", "start"]
+            },
+            "description": "Initiates a payment for the order. Order must be in CREATED or PAYMENT_FAILED state.\n\nTransitions order: → PENDING_PAYMENT\nCreates a Payment record with status INITIATED.\nReturns providerPaymentId to track the payment."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"providerPaymentId\": \"mock-1-a3f2c8d1-...\"\n}"
+            },
+            {
+              "name": "409 Invalid order state",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"Cannot initiate payment for order in status: PAID\"\n}"
+            },
+            {
+              "name": "409 Duplicate active payment",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"An active payment already exists for order: 1\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Payments",
+      "description": "Webhook endpoint called by the payment provider to report payment outcomes. Idempotent — safe to call multiple times with the same payload.",
+      "item": [
+        {
+          "name": "Webhook — CONFIRMED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is processed', () => {",
+                  "  pm.expect(pm.response.json().status).to.eql('processed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerPaymentId\": \"{{providerPaymentId}}\",\n  \"result\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "webhook"]
+            },
+            "description": "Simulates the payment provider calling back with a CONFIRMED result.\nTransitions: Payment → CONFIRMED, Order → PAID.\nIdempotent: calling twice is safe — second call is a no-op."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"processed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Webhook — FAILED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is processed', () => {",
+                  "  pm.expect(pm.response.json().status).to.eql('processed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerPaymentId\": \"{{providerPaymentId}}\",\n  \"result\": \"FAILED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "webhook"]
+            },
+            "description": "Simulates the payment provider calling back with a FAILED result.\nTransitions: Payment → FAILED, Order → PAYMENT_FAILED.\nAfter this, a new payment can be retried via POST /orders/{id}/payment/start."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"processed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Webhook — Duplicate (idempotency test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (idempotent)', () => pm.response.to.have.status(200));",
+                  "pm.test('Still returns processed', () => {",
+                  "  pm.expect(pm.response.json().status).to.eql('processed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerPaymentId\": \"{{providerPaymentId}}\",\n  \"result\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "webhook"]
+            },
+            "description": "Send the same webhook a second time. Should return 200 with no side effects — order stays in its current state."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "Mock Provider",
+      "description": "Development-only endpoints that simulate the external payment provider triggering webhook callbacks. Would not exist in production.",
+      "item": [
+        {
+          "name": "Trigger Confirm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Triggered CONFIRMED', () => {",
+                  "  pm.expect(pm.response.json().triggered).to.eql('CONFIRMED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-provider/payments/{{providerPaymentId}}/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock-provider", "payments", "{{providerPaymentId}}", "confirm"]
+            },
+            "description": "Simulates the external provider confirming a payment.\nInternally calls POST /payments/webhook with result=CONFIRMED.\nTransitions: Order → PAID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"triggered\": \"CONFIRMED\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Trigger Fail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Triggered FAILED', () => {",
+                  "  pm.expect(pm.response.json().triggered).to.eql('FAILED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-provider/payments/{{providerPaymentId}}/fail",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock-provider", "payments", "{{providerPaymentId}}", "fail"]
+            },
+            "description": "Simulates the external provider failing a payment.\nInternally calls POST /payments/webhook with result=FAILED.\nTransitions: Order → PAYMENT_FAILED. Customer can retry payment."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"triggered\": \"FAILED\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+
+  ]
+}

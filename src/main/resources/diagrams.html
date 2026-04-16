@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>E-Commerce — Architecture Diagrams</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 40px 24px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+      color: #58a6ff;
+    }
+    .subtitle {
+      text-align: center;
+      color: #8b949e;
+      margin-bottom: 48px;
+      font-size: 0.95rem;
+    }
+    .diagram-section {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      margin-bottom: 48px;
+      overflow: hidden;
+    }
+    .diagram-section h2 {
+      background: #21262d;
+      padding: 16px 28px;
+      font-size: 1.1rem;
+      color: #58a6ff;
+      border-bottom: 1px solid #30363d;
+      letter-spacing: 0.03em;
+    }
+    .diagram-section .desc {
+      padding: 12px 28px 0;
+      color: #8b949e;
+      font-size: 0.85rem;
+    }
+    .svg-wrap {
+      padding: 32px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    svg { max-width: 100%; height: auto; }
+
+    /* shared SVG styles baked inline for export safety */
+  </style>
+</head>
+<body>
+
+<h1>E-Commerce — Cart Checkout + Mock Payment</h1>
+<p class="subtitle">Architecture &amp; Design Diagrams · Java Tech Lead Assessment</p>
+
+<!-- ═══════════════════════════════════════════════════
+     1. DOMAIN DIAGRAM
+════════════════════════════════════════════════════ -->
+<div class="diagram-section">
+  <h2>1. Domain Diagram</h2>
+  <p class="desc">Entities, their fields, relationships and multiplicity.</p>
+  <div class="svg-wrap">
+<svg viewBox="0 0 980 600" width="980" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#58a6ff"/>
+    </marker>
+    <marker id="arr2" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+      <polygon points="10 0,0 3.5,10 7" fill="#58a6ff"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect width="980" height="600" fill="#0d1117" rx="12"/>
+
+  <!-- ── CART entity ── -->
+  <g>
+    <rect x="40" y="60" width="220" height="190" rx="8" fill="#161b22" stroke="#388bfd" stroke-width="2"/>
+    <rect x="40" y="60" width="220" height="38" rx="8" fill="#388bfd"/>
+    <rect x="40" y="90" width="220" height="8" fill="#388bfd"/>
+    <text x="150" y="84" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Cart</text>
+    <line x1="40" y1="98" x2="260" y2="98" stroke="#30363d" stroke-width="1"/>
+    <text x="56" y="118" fill="#e6edf3" font-size="12">id : Long (PK)</text>
+    <text x="56" y="138" fill="#e6edf3" font-size="12">status : CartStatus</text>
+    <text x="56" y="158" fill="#8b949e" font-size="11" font-style="italic">  OPEN | CHECKED_OUT</text>
+    <text x="56" y="178" fill="#e6edf3" font-size="12">createdAt : LocalDateTime</text>
+    <line x1="40" y1="192" x2="260" y2="192" stroke="#30363d" stroke-width="1" stroke-dasharray="4"/>
+    <text x="56" y="210" fill="#7ee787" font-size="11">+ isOpen() : boolean</text>
+    <text x="56" y="228" fill="#7ee787" font-size="11">+ items : List&lt;CartItem&gt;</text>
+  </g>
+
+  <!-- ── CART_ITEM entity ── -->
+  <g>
+    <rect x="40" y="320" width="220" height="190" rx="8" fill="#161b22" stroke="#388bfd" stroke-width="2"/>
+    <rect x="40" y="320" width="220" height="38" rx="8" fill="#388bfd"/>
+    <rect x="40" y="350" width="220" height="8" fill="#388bfd"/>
+    <text x="150" y="344" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">CartItem</text>
+    <line x1="40" y1="358" x2="260" y2="358" stroke="#30363d" stroke-width="1"/>
+    <text x="56" y="378" fill="#e6edf3" font-size="12">id : Long (PK)</text>
+    <text x="56" y="398" fill="#e6edf3" font-size="12">cart : Cart (FK)</text>
+    <text x="56" y="418" fill="#e6edf3" font-size="12">productId : String</text>
+    <text x="56" y="438" fill="#e6edf3" font-size="12">quantity : int</text>
+    <text x="56" y="458" fill="#e6edf3" font-size="12">price : BigDecimal</text>
+    <text x="56" y="480" fill="#8b949e" font-size="11" font-style="italic">  (precision 10,2)</text>
+  </g>
+
+  <!-- Cart ──< CartItem  (1-to-many) -->
+  <line x1="150" y1="250" x2="150" y2="320" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="158" y="270" fill="#8b949e" font-size="11">1</text>
+  <text x="158" y="310" fill="#8b949e" font-size="11">0..*</text>
+  <text x="164" y="290" fill="#58a6ff" font-size="11">has items</text>
+
+  <!-- ── ORDER entity ── -->
+  <g>
+    <rect x="380" y="160" width="240" height="230" rx="8" fill="#161b22" stroke="#f78166" stroke-width="2"/>
+    <rect x="380" y="160" width="240" height="38" rx="8" fill="#b91c1c"/>
+    <rect x="380" y="190" width="240" height="8" fill="#b91c1c"/>
+    <text x="500" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Order</text>
+    <line x1="380" y1="198" x2="620" y2="198" stroke="#30363d" stroke-width="1"/>
+    <text x="396" y="218" fill="#e6edf3" font-size="12">id : Long (PK)</text>
+    <text x="396" y="238" fill="#e6edf3" font-size="12">cart : Cart (FK, unique)</text>
+    <text x="396" y="258" fill="#e6edf3" font-size="12">status : OrderStatus</text>
+    <text x="396" y="278" fill="#8b949e" font-size="11" font-style="italic">  CREATED | PENDING_PAYMENT</text>
+    <text x="396" y="294" fill="#8b949e" font-size="11" font-style="italic">  PAYMENT_FAILED | PAID | CANCELLED</text>
+    <text x="396" y="314" fill="#e6edf3" font-size="12">totalAmount : BigDecimal</text>
+    <text x="396" y="334" fill="#ffa657" font-size="12">version : Long  @Version</text>
+    <text x="396" y="354" fill="#e6edf3" font-size="12">createdAt / updatedAt</text>
+  </g>
+
+  <!-- Cart ──1 Order  (1-to-1) -->
+  <line x1="260" y1="155" x2="380" y2="230" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="285" y="175" fill="#58a6ff" font-size="11">checkout</text>
+  <text x="285" y="188" fill="#8b949e" font-size="11">1:1</text>
+
+  <!-- ── PAYMENT entity ── -->
+  <g>
+    <rect x="700" y="160" width="240" height="210" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+    <rect x="700" y="160" width="240" height="38" rx="8" fill="#1a7f37"/>
+    <rect x="700" y="190" width="240" height="8" fill="#1a7f37"/>
+    <text x="820" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Payment</text>
+    <line x1="700" y1="198" x2="940" y2="198" stroke="#30363d" stroke-width="1"/>
+    <text x="716" y="218" fill="#e6edf3" font-size="12">id : Long (PK)</text>
+    <text x="716" y="238" fill="#e6edf3" font-size="12">order : Order (FK)</text>
+    <text x="716" y="258" fill="#e6edf3" font-size="12">providerPaymentId : String</text>
+    <text x="716" y="274" fill="#8b949e" font-size="11" font-style="italic">  unique constraint</text>
+    <text x="716" y="294" fill="#e6edf3" font-size="12">status : PaymentStatus</text>
+    <text x="716" y="314" fill="#8b949e" font-size="11" font-style="italic">  INITIATED | CONFIRMED | FAILED</text>
+    <text x="716" y="334" fill="#e6edf3" font-size="12">createdAt : LocalDateTime</text>
+    <line x1="700" y1="348" x2="940" y2="348" stroke="#30363d" stroke-width="1" stroke-dasharray="4"/>
+    <text x="716" y="366" fill="#7ee787" font-size="11">+ isTerminal() : boolean</text>
+  </g>
+
+  <!-- Order ──< Payment  (1-to-many) -->
+  <line x1="620" y1="270" x2="700" y2="270" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="628" y="262" fill="#8b949e" font-size="11">1</text>
+  <text x="680" y="262" fill="#8b949e" font-size="11">0..*</text>
+  <text x="635" y="284" fill="#58a6ff" font-size="11">has payments</text>
+
+  <!-- ── OrderStateMachine ── -->
+  <g>
+    <rect x="380" y="450" width="240" height="110" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5" stroke-dasharray="6"/>
+    <rect x="380" y="450" width="240" height="36" rx="8" fill="#3d1f6e"/>
+    <rect x="380" y="478" width="240" height="8" fill="#3d1f6e"/>
+    <text x="500" y="473" text-anchor="middle" fill="#d2a8ff" font-size="13" font-weight="700">«utility» OrderStateMachine</text>
+    <line x1="380" y1="486" x2="620" y2="486" stroke="#30363d" stroke-width="1"/>
+    <text x="396" y="506" fill="#7ee787" font-size="11">+ validateTransition(from,to)</text>
+    <text x="396" y="524" fill="#7ee787" font-size="11">+ canTransition(from,to):boolean</text>
+    <text x="396" y="542" fill="#8b949e" font-size="11" font-style="italic">EnumMap&lt;OrderStatus,Set&gt;</text>
+  </g>
+
+  <!-- Order uses StateMachine -->
+  <line x1="500" y1="390" x2="500" y2="450" stroke="#d2a8ff" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#arr)"/>
+  <text x="508" y="425" fill="#d2a8ff" font-size="11">«uses»</text>
+
+  <!-- Legend -->
+  <rect x="40" y="540" width="14" height="14" fill="#388bfd" rx="2"/>
+  <text x="60" y="552" fill="#8b949e" font-size="11">Cart domain</text>
+  <rect x="150" y="540" width="14" height="14" fill="#b91c1c" rx="2"/>
+  <text x="170" y="552" fill="#8b949e" font-size="11">Order domain</text>
+  <rect x="260" y="540" width="14" height="14" fill="#1a7f37" rx="2"/>
+  <text x="280" y="552" fill="#8b949e" font-size="11">Payment domain</text>
+  <rect x="370" y="540" width="14" height="14" fill="#3d1f6e" rx="2"/>
+  <text x="390" y="552" fill="#8b949e" font-size="11">Utility</text>
+</svg>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     2. SEQUENCE DIAGRAMS
+════════════════════════════════════════════════════ -->
+<div class="diagram-section">
+  <h2>2. Sequence Diagrams</h2>
+  <p class="desc">A — Happy Path: Cart → Checkout → Payment → Confirm</p>
+  <div class="svg-wrap">
+<svg viewBox="0 0 1060 580" width="1060" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="sa" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#58a6ff"/>
+    </marker>
+    <marker id="sd" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+      <polygon points="8 0,0 3,8 6" fill="#3fb950"/>
+    </marker>
+  </defs>
+  <rect width="1060" height="580" fill="#0d1117" rx="12"/>
+
+  <!-- Lifeline headers -->
+  <!-- Client -->
+  <rect x="30" y="20" width="110" height="36" rx="6" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="85" y="43" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="600">Client</text>
+  <!-- CartController -->
+  <rect x="190" y="20" width="130" height="36" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="255" y="43" text-anchor="middle" fill="#388bfd" font-size="12" font-weight="600">CartController</text>
+  <!-- CartService -->
+  <rect x="370" y="20" width="110" height="36" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="425" y="43" text-anchor="middle" fill="#388bfd" font-size="12" font-weight="600">CartService</text>
+  <!-- OrderController -->
+  <rect x="530" y="20" width="130" height="36" rx="6" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="595" y="43" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">OrderController</text>
+  <!-- PaymentService -->
+  <rect x="710" y="20" width="120" height="36" rx="6" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="770" y="43" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">PaymentService</text>
+  <!-- MockProvider -->
+  <rect x="880" y="20" width="120" height="36" rx="6" fill="#21262d" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="940" y="43" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="600">MockProvider</text>
+
+  <!-- Lifelines -->
+  <line x1="85"  y1="56" x2="85"  y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+  <line x1="255" y1="56" x2="255" y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+  <line x1="425" y1="56" x2="425" y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+  <line x1="595" y1="56" x2="595" y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+  <line x1="770" y1="56" x2="770" y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+  <line x1="940" y1="56" x2="940" y2="560" stroke="#30363d" stroke-width="1" stroke-dasharray="6"/>
+
+  <!-- ── Step 1: POST /carts ── -->
+  <text x="30" y="88" fill="#8b949e" font-size="10">①</text>
+  <line x1="85" y1="90" x2="248" y2="90" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="130" y="84" fill="#e6edf3" font-size="11">POST /carts</text>
+  <line x1="255" y1="90" x2="418" y2="90" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="290" y="84" fill="#e6edf3" font-size="11">createCart()</text>
+  <!-- activation box -->
+  <rect x="420" y="90" width="10" height="30" fill="#388bfd" opacity="0.5"/>
+  <line x1="418" y1="120" x2="255" y2="120" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="295" y="115" fill="#3fb950" font-size="11">Cart{id,OPEN}</text>
+  <line x1="253" y1="120" x2="90" y2="120" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="110" y="114" fill="#3fb950" font-size="11">201 {cartId}</text>
+
+  <!-- ── Step 2: POST /carts/{id}/items ── -->
+  <text x="30" y="148" fill="#8b949e" font-size="10">②</text>
+  <line x1="85" y1="150" x2="248" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="90" y="144" fill="#e6edf3" font-size="11">POST /carts/{id}/items {productId,qty,price}</text>
+  <line x1="255" y1="150" x2="418" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="295" y="144" fill="#e6edf3" font-size="11">addItem()</text>
+  <rect x="420" y="150" width="10" height="30" fill="#388bfd" opacity="0.5"/>
+  <line x1="418" y1="180" x2="255" y2="180" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="295" y="174" fill="#3fb950" font-size="11">Cart + item saved</text>
+  <line x1="253" y1="180" x2="90" y2="180" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="110" y="174" fill="#3fb950" font-size="11">201 {itemCount}</text>
+
+  <!-- ── Step 3: POST /carts/{id}/checkout ── -->
+  <text x="30" y="208" fill="#8b949e" font-size="10">③</text>
+  <line x1="85" y1="210" x2="248" y2="210" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="115" y="204" fill="#e6edf3" font-size="11">POST /carts/{id}/checkout</text>
+  <line x1="255" y1="210" x2="418" y2="210" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="265" y="204" fill="#e6edf3" font-size="11">checkout()</text>
+  <rect x="420" y="210" width="10" height="50" fill="#388bfd" opacity="0.5"/>
+  <!-- note inside -->
+  <rect x="436" y="218" width="170" height="28" rx="4" fill="#21262d" stroke="#30363d"/>
+  <text x="521" y="230" text-anchor="middle" fill="#ffa657" font-size="10">cart → CHECKED_OUT</text>
+  <text x="521" y="243" text-anchor="middle" fill="#ffa657" font-size="10">new Order(CREATED)</text>
+  <line x1="418" y1="260" x2="255" y2="260" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="265" y="254" fill="#3fb950" font-size="11">Order{id,CREATED,total}</text>
+  <line x1="253" y1="260" x2="90" y2="260" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="95" y="254" fill="#3fb950" font-size="11">201 {orderId, CREATED}</text>
+
+  <!-- ── Step 4: POST /orders/{id}/payment/start ── -->
+  <text x="30" y="288" fill="#8b949e" font-size="10">④</text>
+  <line x1="85" y1="290" x2="588" y2="290" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="180" y="284" fill="#e6edf3" font-size="11">POST /orders/{id}/payment/start</text>
+  <line x1="595" y1="290" x2="763" y2="290" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="610" y="284" fill="#e6edf3" font-size="11">initiatePayment()</text>
+  <rect x="765" y="290" width="10" height="60" fill="#3fb950" opacity="0.4"/>
+  <!-- guard: check state -->
+  <rect x="778" y="294" width="156" height="20" rx="3" fill="#21262d" stroke="#30363d"/>
+  <text x="856" y="308" text-anchor="middle" fill="#ffa657" font-size="10">guard: CREATED or PAYMENT_FAILED</text>
+  <line x1="770" y1="316" x2="933" y2="316" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="790" y="310" fill="#e6edf3" font-size="10">initiatePayment(orderId)</text>
+  <line x1="933" y1="336" x2="775" y2="336" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="800" y="330" fill="#3fb950" font-size="10">providerPaymentId (UUID)</text>
+  <!-- save payment + transition -->
+  <rect x="778" y="340" width="156" height="20" rx="3" fill="#21262d" stroke="#30363d"/>
+  <text x="856" y="354" text-anchor="middle" fill="#ffa657" font-size="10">save Payment(INITIATED) → order PENDING</text>
+  <line x1="763" y1="360" x2="595" y2="360" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="610" y="354" fill="#3fb950" font-size="11">providerPaymentId</text>
+  <line x1="593" y1="360" x2="90" y2="360" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="200" y="354" fill="#3fb950" font-size="11">200 {providerPaymentId}</text>
+
+  <!-- ── Step 5: Confirm via MockProvider ── -->
+  <text x="30" y="388" fill="#8b949e" font-size="10">⑤</text>
+  <line x1="85" y1="390" x2="933" y2="390" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#sa)"/>
+  <text x="340" y="384" fill="#d2a8ff" font-size="11">POST /mock-provider/payments/{id}/confirm</text>
+  <rect x="935" y="390" width="10" height="30" fill="#d2a8ff" opacity="0.4"/>
+  <line x1="938" y1="398" x2="768" y2="398" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sd)"/>
+  <text x="790" y="392" fill="#e6edf3" font-size="10">handleWebhook(CONFIRMED)</text>
+
+  <!-- ── Step 6: Webhook processing ── -->
+  <text x="30" y="428" fill="#8b949e" font-size="10">⑥</text>
+  <rect x="765" y="420" width="10" height="60" fill="#3fb950" opacity="0.4"/>
+  <rect x="778" y="424" width="156" height="20" rx="3" fill="#21262d" stroke="#30363d"/>
+  <text x="856" y="438" text-anchor="middle" fill="#ffa657" font-size="10">idempotency: isTerminal()?</text>
+  <rect x="778" y="448" width="156" height="20" rx="3" fill="#21262d" stroke="#30363d"/>
+  <text x="856" y="462" text-anchor="middle" fill="#3fb950" font-size="10">Payment→CONFIRMED · Order→PAID</text>
+  <line x1="763" y1="480" x2="90" y2="480" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#sd)"/>
+  <text x="340" y="474" fill="#3fb950" font-size="11">200 {triggered:CONFIRMED} → Order is PAID ✓</text>
+</svg>
+  </div>
+
+  <p class="desc" style="margin-top:16px; margin-bottom:8px;">B — Idempotent Webhook (duplicate call)</p>
+  <div class="svg-wrap">
+<svg viewBox="0 0 760 300" width="760" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="sa2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#58a6ff"/>
+    </marker>
+    <marker id="sd2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+      <polygon points="8 0,0 3,8 6" fill="#3fb950"/>
+    </marker>
+  </defs>
+  <rect width="760" height="300" fill="#0d1117" rx="12"/>
+
+  <rect x="30"  y="20" width="100" height="32" rx="5" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="80"  y="40" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="600">Client</text>
+  <rect x="200" y="20" width="140" height="32" rx="5" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="270" y="40" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">PaymentService</text>
+  <rect x="420" y="20" width="120" height="32" rx="5" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="480" y="40" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">PaymentRepo</text>
+  <rect x="610" y="20" width="110" height="32" rx="5" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="665" y="40" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">OrderRepo</text>
+
+  <line x1="80"  y1="52" x2="80"  y2="285" stroke="#30363d" stroke-width="1" stroke-dasharray="5"/>
+  <line x1="270" y1="52" x2="270" y2="285" stroke="#30363d" stroke-width="1" stroke-dasharray="5"/>
+  <line x1="480" y1="52" x2="480" y2="285" stroke="#30363d" stroke-width="1" stroke-dasharray="5"/>
+  <line x1="665" y1="52" x2="665" y2="285" stroke="#30363d" stroke-width="1" stroke-dasharray="5"/>
+
+  <!-- 1st call -->
+  <text x="30" y="82" fill="#8b949e" font-size="10">1st call</text>
+  <line x1="80" y1="85" x2="263" y2="85" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa2)"/>
+  <text x="100" y="79" fill="#e6edf3" font-size="11">POST /payments/webhook {CONFIRMED}</text>
+  <line x1="270" y1="85" x2="473" y2="85" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa2)"/>
+  <text x="285" y="79" fill="#e6edf3" font-size="10">findByProviderPaymentId</text>
+  <line x1="473" y1="105" x2="275" y2="105" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#sd2)"/>
+  <text x="310" y="99" fill="#3fb950" font-size="10">Payment(INITIATED)</text>
+  <rect x="280" y="110" width="150" height="18" rx="3" fill="#21262d" stroke="#ffa657"/>
+  <text x="355" y="123" text-anchor="middle" fill="#ffa657" font-size="10">isTerminal()? → false → process</text>
+  <line x1="270" y1="132" x2="658" y2="132" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa2)"/>
+  <text x="350" y="126" fill="#e6edf3" font-size="10">save Order(PAID) + Payment(CONFIRMED)</text>
+  <line x1="263" y1="152" x2="83" y2="152" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#sd2)"/>
+  <text x="110" y="146" fill="#3fb950" font-size="11">200 processed</text>
+
+  <!-- 2nd call (duplicate) -->
+  <text x="30" y="182" fill="#f78166" font-size="10">2nd call (duplicate)</text>
+  <line x1="80" y1="185" x2="263" y2="185" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="3" marker-end="url(#sa2)"/>
+  <text x="100" y="179" fill="#e6edf3" font-size="11">POST /payments/webhook {CONFIRMED}</text>
+  <line x1="270" y1="185" x2="473" y2="185" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#sa2)"/>
+  <text x="285" y="179" fill="#e6edf3" font-size="10">findByProviderPaymentId</text>
+  <line x1="473" y1="205" x2="275" y2="205" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#sd2)"/>
+  <text x="310" y="199" fill="#3fb950" font-size="10">Payment(CONFIRMED)</text>
+  <rect x="280" y="210" width="150" height="18" rx="3" fill="#21262d" stroke="#3fb950"/>
+  <text x="355" y="223" text-anchor="middle" fill="#3fb950" font-size="10">isTerminal()? → true → SKIP</text>
+  <!-- skip arrow back -->
+  <line x1="263" y1="240" x2="83" y2="240" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#sd2)"/>
+  <text x="110" y="234" fill="#3fb950" font-size="11">200 processed (no-op)</text>
+  <text x="200" y="258" fill="#8b949e" font-size="11">Order remains PAID — no double processing</text>
+</svg>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     3. FLOW DIAGRAM
+════════════════════════════════════════════════════ -->
+<div class="diagram-section">
+  <h2>3. Flow Diagram</h2>
+  <p class="desc">Full business flow from cart creation to order completion, including retry and cancellation paths.</p>
+  <div class="svg-wrap">
+<svg viewBox="0 0 860 860" width="860" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="fa" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,9 3.5,0 7" fill="#58a6ff"/>
+    </marker>
+    <marker id="fa-red" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,9 3.5,0 7" fill="#f78166"/>
+    </marker>
+    <marker id="fa-green" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,9 3.5,0 7" fill="#3fb950"/>
+    </marker>
+  </defs>
+  <rect width="860" height="860" fill="#0d1117" rx="12"/>
+
+  <!-- helpers -->
+  <!-- rounded rect node -->
+  <!-- diamond decision -->
+
+  <!-- START -->
+  <ellipse cx="430" cy="44" rx="60" ry="22" fill="#388bfd"/>
+  <text x="430" y="49" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">START</text>
+  <line x1="430" y1="66" x2="430" y2="90" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- POST /carts -->
+  <rect x="320" y="90" width="220" height="44" rx="8" fill="#21262d" stroke="#388bfd" stroke-width="2"/>
+  <text x="430" y="108" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="600">POST /carts</text>
+  <text x="430" y="124" text-anchor="middle" fill="#8b949e" font-size="11">Cart created · status = OPEN</text>
+  <line x1="430" y1="134" x2="430" y2="158" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- POST /carts/{id}/items -->
+  <rect x="320" y="158" width="220" height="44" rx="8" fill="#21262d" stroke="#388bfd" stroke-width="2"/>
+  <text x="430" y="176" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="600">POST /carts/{id}/items</text>
+  <text x="430" y="192" text-anchor="middle" fill="#8b949e" font-size="11">Add items (productId, qty, price)</text>
+  <line x1="430" y1="202" x2="430" y2="226" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- Decision: cart open? -->
+  <polygon points="430,226 540,258 430,290 320,258" fill="#21262d" stroke="#ffa657" stroke-width="2"/>
+  <text x="430" y="254" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Cart OPEN?</text>
+  <text x="430" y="268" text-anchor="middle" fill="#ffa657" font-size="10">items &gt; 0?</text>
+  <!-- yes -->
+  <line x1="430" y1="290" x2="430" y2="314" stroke="#3fb950" stroke-width="2" marker-end="url(#fa-green)"/>
+  <text x="438" y="306" fill="#3fb950" font-size="11">yes</text>
+  <!-- no -->
+  <line x1="540" y1="258" x2="680" y2="258" stroke="#f78166" stroke-width="2" marker-end="url(#fa-red)"/>
+  <text x="580" y="252" fill="#f78166" font-size="11">no</text>
+  <rect x="680" y="238" width="140" height="38" rx="6" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="750" y="253" text-anchor="middle" fill="#f78166" font-size="11">409 Conflict</text>
+  <text x="750" y="268" text-anchor="middle" fill="#8b949e" font-size="10">Cart locked / empty</text>
+
+  <!-- POST /checkout -->
+  <rect x="320" y="314" width="220" height="44" rx="8" fill="#21262d" stroke="#388bfd" stroke-width="2"/>
+  <text x="430" y="332" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="600">POST /carts/{id}/checkout</text>
+  <text x="430" y="348" text-anchor="middle" fill="#8b949e" font-size="11">Cart → CHECKED_OUT · Order → CREATED</text>
+  <line x1="430" y1="358" x2="430" y2="382" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- POST /payment/start -->
+  <rect x="295" y="382" width="270" height="44" rx="8" fill="#21262d" stroke="#f78166" stroke-width="2"/>
+  <text x="430" y="400" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">POST /orders/{id}/payment/start</text>
+  <text x="430" y="416" text-anchor="middle" fill="#8b949e" font-size="11">Check: CREATED or PAYMENT_FAILED · no INITIATED exists</text>
+  <line x1="430" y1="426" x2="430" y2="450" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- MockProvider generates ID -->
+  <rect x="320" y="450" width="220" height="44" rx="8" fill="#21262d" stroke="#d2a8ff" stroke-width="2"/>
+  <text x="430" y="468" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="600">MockProvider.initiatePayment()</text>
+  <text x="430" y="484" text-anchor="middle" fill="#8b949e" font-size="11">Generates UUID providerPaymentId</text>
+  <line x1="430" y1="494" x2="430" y2="518" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- Order → PENDING_PAYMENT -->
+  <rect x="320" y="518" width="220" height="38" rx="8" fill="#21262d" stroke="#ffa657" stroke-width="2"/>
+  <text x="430" y="533" text-anchor="middle" fill="#ffa657" font-size="12" font-weight="600">Order → PENDING_PAYMENT</text>
+  <text x="430" y="549" text-anchor="middle" fill="#8b949e" font-size="11">Payment(INITIATED) saved</text>
+  <line x1="430" y1="556" x2="430" y2="580" stroke="#58a6ff" stroke-width="2" marker-end="url(#fa)"/>
+
+  <!-- Decision: webhook result? -->
+  <polygon points="430,580 556,612 430,644 304,612" fill="#21262d" stroke="#ffa657" stroke-width="2"/>
+  <text x="430" y="608" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Webhook Result?</text>
+  <text x="430" y="622" text-anchor="middle" fill="#ffa657" font-size="10">(CONFIRMED / FAILED)</text>
+
+  <!-- CONFIRMED path -->
+  <line x1="430" y1="644" x2="430" y2="668" stroke="#3fb950" stroke-width="2" marker-end="url(#fa-green)"/>
+  <text x="438" y="660" fill="#3fb950" font-size="11">CONFIRMED</text>
+  <!-- Order PAID -->
+  <rect x="320" y="668" width="220" height="44" rx="8" fill="#1a7f37" stroke="#3fb950" stroke-width="2"/>
+  <text x="430" y="686" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Order → PAID ✓</text>
+  <text x="430" y="703" text-anchor="middle" fill="#d2f4d2" font-size="11">Payment → CONFIRMED</text>
+  <line x1="430" y1="712" x2="430" y2="738" stroke="#3fb950" stroke-width="2" marker-end="url(#fa-green)"/>
+
+  <!-- END -->
+  <ellipse cx="430" cy="756" rx="60" ry="22" fill="#1a7f37"/>
+  <text x="430" y="761" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">END</text>
+
+  <!-- FAILED path -->
+  <line x1="304" y1="612" x2="130" y2="612" stroke="#f78166" stroke-width="2" marker-end="url(#fa-red)"/>
+  <text x="180" y="606" fill="#f78166" font-size="11">FAILED</text>
+  <rect x="30" y="592" width="100" height="42" rx="8" fill="#21262d" stroke="#f78166" stroke-width="2"/>
+  <text x="80" y="609" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">Order →</text>
+  <text x="80" y="626" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">PAYMENT_FAILED</text>
+
+  <!-- retry loop -->
+  <line x1="80" y1="634" x2="80" y2="770" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5"/>
+  <line x1="80" y1="770" x2="294" y2="770" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#fa-red)"/>
+  <rect x="294" y="752" width="50" height="18" rx="4" fill="#0d1117"/>
+  <text x="318" y="764" text-anchor="middle" fill="#f78166" font-size="10">retry</text>
+
+  <!-- Retry arrow back to payment/start -->
+  <line x1="295" y1="770" x2="295" y2="404" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#fa-red)"/>
+
+  <!-- CANCELLED side -->
+  <line x1="556" y1="612" x2="720" y2="612" stroke="#8b949e" stroke-width="1.5" marker-end="url(#fa)"/>
+  <text x="606" y="606" fill="#8b949e" font-size="11">CANCEL</text>
+  <rect x="720" y="592" width="110" height="40" rx="8" fill="#21262d" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="775" y="608" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="600">Order →</text>
+  <text x="775" y="624" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="600">CANCELLED</text>
+
+  <!-- idempotency note -->
+  <rect x="600" y="440" width="200" height="60" rx="6" fill="#21262d" stroke="#d2a8ff" stroke-width="1" stroke-dasharray="4"/>
+  <text x="700" y="460" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="600">Idempotency Guard</text>
+  <text x="700" y="476" text-anchor="middle" fill="#8b949e" font-size="10">isTerminal()? → skip</text>
+  <text x="700" y="490" text-anchor="middle" fill="#8b949e" font-size="10">@Version optimistic lock</text>
+</svg>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     4. FULL ARCHITECTURE VIEW
+════════════════════════════════════════════════════ -->
+<div class="diagram-section">
+  <h2>4. Full Architecture View</h2>
+  <p class="desc">Layers, packages, dependencies, and runtime stack.</p>
+  <div class="svg-wrap">
+<svg viewBox="0 0 1020 720" width="1020" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="aa" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,9 3.5,0 7" fill="#58a6ff"/>
+    </marker>
+    <marker id="aa2" markerWidth="9" markerHeight="7" refX="0" refY="3.5" orient="auto">
+      <polygon points="9 0,0 3.5,9 7" fill="#3fb950"/>
+    </marker>
+  </defs>
+  <rect width="1020" height="720" fill="#0d1117" rx="12"/>
+
+  <!-- ── CLIENT ZONE ── -->
+  <rect x="20" y="20" width="980" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="510" y="42" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600">CLIENT LAYER</text>
+  <rect x="120" y="50" width="100" height="24" rx="5" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="170" y="66" text-anchor="middle" fill="#58a6ff" font-size="11">Postman / curl</text>
+  <rect x="420" y="50" width="100" height="24" rx="5" fill="#21262d" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="470" y="66" text-anchor="middle" fill="#58a6ff" font-size="11">Frontend App</text>
+  <rect x="720" y="50" width="140" height="24" rx="5" fill="#21262d" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="790" y="66" text-anchor="middle" fill="#d2a8ff" font-size="11">Mock Provider (dev)</text>
+
+  <!-- arrows down to API layer -->
+  <line x1="510" y1="80" x2="510" y2="106" stroke="#30363d" stroke-width="1" stroke-dasharray="4" marker-end="url(#aa)"/>
+
+  <!-- ── API LAYER ── -->
+  <rect x="20" y="106" width="980" height="90" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="126" fill="#8b949e" font-size="11" font-weight="600">API LAYER — REST Controllers · @RestController · Spring MVC DispatcherServlet</text>
+
+  <!-- CartController -->
+  <rect x="40" y="134" width="185" height="52" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="2"/>
+  <text x="132" y="152" text-anchor="middle" fill="#388bfd" font-size="12" font-weight="700">CartController</text>
+  <text x="132" y="167" text-anchor="middle" fill="#8b949e" font-size="10">POST /carts</text>
+  <text x="132" y="180" text-anchor="middle" fill="#8b949e" font-size="10">POST /carts/{id}/items  /checkout</text>
+
+  <!-- OrderController -->
+  <rect x="250" y="134" width="185" height="52" rx="6" fill="#21262d" stroke="#f78166" stroke-width="2"/>
+  <text x="342" y="152" text-anchor="middle" fill="#f78166" font-size="12" font-weight="700">OrderController</text>
+  <text x="342" y="167" text-anchor="middle" fill="#8b949e" font-size="10">GET /orders/{id}</text>
+  <text x="342" y="180" text-anchor="middle" fill="#8b949e" font-size="10">POST /orders/{id}/payment/start</text>
+
+  <!-- PaymentController -->
+  <rect x="460" y="134" width="185" height="52" rx="6" fill="#21262d" stroke="#3fb950" stroke-width="2"/>
+  <text x="552" y="152" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="700">PaymentController</text>
+  <text x="552" y="167" text-anchor="middle" fill="#8b949e" font-size="10">POST /payments/webhook</text>
+  <text x="552" y="180" text-anchor="middle" fill="#8b949e" font-size="10">idempotent · handles CONFIRMED/FAILED</text>
+
+  <!-- MockProviderController -->
+  <rect x="670" y="134" width="185" height="52" rx="6" fill="#21262d" stroke="#d2a8ff" stroke-width="2"/>
+  <text x="762" y="152" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">MockProviderController</text>
+  <text x="762" y="167" text-anchor="middle" fill="#8b949e" font-size="10">POST /mock-provider/payments</text>
+  <text x="762" y="180" text-anchor="middle" fill="#8b949e" font-size="10">/{id}/confirm   /{id}/fail</text>
+
+  <!-- GlobalExceptionHandler -->
+  <rect x="870" y="134" width="115" height="52" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5" stroke-dasharray="4"/>
+  <text x="927" y="152" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="700">GlobalException</text>
+  <text x="927" y="165" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="700">Handler</text>
+  <text x="927" y="180" text-anchor="middle" fill="#8b949e" font-size="10">@RestControllerAdvice</text>
+
+  <!-- arrows API → Service -->
+  <line x1="510" y1="196" x2="510" y2="220" stroke="#30363d" stroke-width="1" stroke-dasharray="4" marker-end="url(#aa)"/>
+
+  <!-- ── SERVICE LAYER ── -->
+  <rect x="20" y="220" width="980" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="240" fill="#8b949e" font-size="11" font-weight="600">SERVICE LAYER — Business Logic · @Service · @Transactional</text>
+
+  <!-- CartService -->
+  <rect x="40" y="250" width="200" height="84" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="2"/>
+  <text x="140" y="268" text-anchor="middle" fill="#388bfd" font-size="12" font-weight="700">CartService</text>
+  <line x1="40" y1="274" x2="240" y2="274" stroke="#30363d"/>
+  <text x="56" y="290" fill="#7ee787" font-size="10">createCart()</text>
+  <text x="56" y="304" fill="#7ee787" font-size="10">addItem(cartId, request)</text>
+  <text x="56" y="318" fill="#7ee787" font-size="10">checkout(cartId) → Order</text>
+  <text x="56" y="328" fill="#8b949e" font-size="9">validates OPEN · computes total</text>
+
+  <!-- PaymentService -->
+  <rect x="270" y="250" width="420" height="84" rx="6" fill="#21262d" stroke="#3fb950" stroke-width="2"/>
+  <text x="480" y="268" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="700">PaymentService</text>
+  <line x1="270" y1="274" x2="690" y2="274" stroke="#30363d"/>
+  <text x="286" y="290" fill="#7ee787" font-size="10">initiatePayment(orderId)</text>
+  <text x="286" y="302" fill="#8b949e" font-size="9">  guard: CREATED|PAYMENT_FAILED · no INITIATED · save Payment · Order→PENDING</text>
+  <text x="286" y="316" fill="#7ee787" font-size="10">handleWebhook(request)</text>
+  <text x="286" y="328" fill="#8b949e" font-size="9">  idempotency: isTerminal()? · CONFIRMED→PAID / FAILED→PAYMENT_FAILED · @Version lock</text>
+
+  <!-- OrderStateMachine -->
+  <rect x="720" y="250" width="250" height="84" rx="6" fill="#21262d" stroke="#d2a8ff" stroke-width="1.5" stroke-dasharray="5"/>
+  <text x="845" y="268" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">«utility» OrderStateMachine</text>
+  <line x1="720" y1="274" x2="970" y2="274" stroke="#30363d"/>
+  <text x="736" y="290" fill="#7ee787" font-size="10">validateTransition(from, to)</text>
+  <text x="736" y="304" fill="#7ee787" font-size="10">canTransition(from, to)</text>
+  <text x="736" y="320" fill="#8b949e" font-size="9">EnumMap&lt;OrderStatus, Set&lt;OrderStatus&gt;&gt;</text>
+  <text x="736" y="330" fill="#8b949e" font-size="9">throws IllegalStateException on invalid move</text>
+
+  <!-- arrow to Repo layer -->
+  <line x1="510" y1="350" x2="510" y2="374" stroke="#30363d" stroke-width="1" stroke-dasharray="4" marker-end="url(#aa)"/>
+
+  <!-- ── REPOSITORY LAYER ── -->
+  <rect x="20" y="374" width="980" height="80" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="394" fill="#8b949e" font-size="11" font-weight="600">REPOSITORY LAYER — Spring Data JPA · @Repository (auto-impl)</text>
+
+  <rect x="40" y="402" width="200" height="42" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="140" y="418" text-anchor="middle" fill="#388bfd" font-size="11" font-weight="600">CartRepository</text>
+  <text x="140" y="434" text-anchor="middle" fill="#8b949e" font-size="10">JpaRepository&lt;Cart,Long&gt;</text>
+
+  <rect x="270" y="402" width="200" height="42" rx="6" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="370" y="418" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">OrderRepository</text>
+  <text x="370" y="434" text-anchor="middle" fill="#8b949e" font-size="10">findByIdWithLock() @Lock(OPTIMISTIC)</text>
+
+  <rect x="500" y="402" width="200" height="42" rx="6" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="600" y="418" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">PaymentRepository</text>
+  <text x="600" y="434" text-anchor="middle" fill="#8b949e" font-size="10">findByProviderPaymentId · existsByOrderAndStatus</text>
+
+  <rect x="730" y="402" width="200" height="42" rx="6" fill="#21262d" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="830" y="418" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="600">MockPaymentProvider</text>
+  <text x="830" y="434" text-anchor="middle" fill="#8b949e" font-size="10">@Service · initiatePayment() → UUID</text>
+
+  <!-- arrow to DB -->
+  <line x1="510" y1="454" x2="510" y2="480" stroke="#30363d" stroke-width="1" stroke-dasharray="4" marker-end="url(#aa)"/>
+
+  <!-- ── PERSISTENCE LAYER ── -->
+  <rect x="20" y="480" width="980" height="100" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="500" fill="#8b949e" font-size="11" font-weight="600">PERSISTENCE LAYER — Hibernate ORM · H2 In-Memory · ddl-auto: create-drop</text>
+
+  <!-- Tables -->
+  <rect x="40"  y="510" width="160" height="58" rx="6" fill="#0d1117" stroke="#388bfd" stroke-width="1.5"/>
+  <rect x="40"  y="510" width="160" height="20" rx="6" fill="#1c3a5e"/>
+  <text x="120" y="524" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="600">carts</text>
+  <text x="56"  y="541" fill="#8b949e" font-size="10">id, status, created_at</text>
+
+  <rect x="220" y="510" width="160" height="58" rx="6" fill="#0d1117" stroke="#388bfd" stroke-width="1.5"/>
+  <rect x="220" y="510" width="160" height="20" rx="6" fill="#1c3a5e"/>
+  <text x="300" y="524" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="600">cart_items</text>
+  <text x="236" y="541" fill="#8b949e" font-size="10">id, cart_id(FK), productId</text>
+  <text x="236" y="554" fill="#8b949e" font-size="10">quantity, price</text>
+
+  <rect x="400" y="510" width="200" height="58" rx="6" fill="#0d1117" stroke="#f78166" stroke-width="1.5"/>
+  <rect x="400" y="510" width="200" height="20" rx="6" fill="#4a1010"/>
+  <text x="500" y="524" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">orders</text>
+  <text x="416" y="541" fill="#8b949e" font-size="10">id, cart_id(FK,unique), status</text>
+  <text x="416" y="554" fill="#8b949e" font-size="10">total_amount, version, created_at</text>
+
+  <rect x="620" y="510" width="220" height="58" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <rect x="620" y="510" width="220" height="20" rx="6" fill="#0e3320"/>
+  <text x="730" y="524" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">payments</text>
+  <text x="636" y="541" fill="#8b949e" font-size="10">id, order_id(FK), provider_payment_id</text>
+  <text x="636" y="554" fill="#8b949e" font-size="10">(unique), status, created_at</text>
+
+  <!-- ── CROSS-CUTTING ── -->
+  <rect x="20" y="600" width="980" height="100" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="620" fill="#8b949e" font-size="11" font-weight="600">CROSS-CUTTING CONCERNS</text>
+
+  <rect x="40"  y="630" width="180" height="56" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5"/>
+  <text x="130" y="648" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Error Handling</text>
+  <text x="130" y="663" text-anchor="middle" fill="#8b949e" font-size="10">@RestControllerAdvice</text>
+  <text x="130" y="676" text-anchor="middle" fill="#8b949e" font-size="10">404 / 409 / 400 responses</text>
+
+  <rect x="245" y="630" width="180" height="56" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5"/>
+  <text x="335" y="648" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Transactions</text>
+  <text x="335" y="663" text-anchor="middle" fill="#8b949e" font-size="10">@Transactional on all</text>
+  <text x="335" y="676" text-anchor="middle" fill="#8b949e" font-size="10">service mutations</text>
+
+  <rect x="450" y="630" width="180" height="56" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5"/>
+  <text x="540" y="648" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Concurrency Safety</text>
+  <text x="540" y="663" text-anchor="middle" fill="#8b949e" font-size="10">@Version optimistic locking</text>
+  <text x="540" y="676" text-anchor="middle" fill="#8b949e" font-size="10">on Order entity</text>
+
+  <rect x="655" y="630" width="180" height="56" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5"/>
+  <text x="745" y="648" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Validation</text>
+  <text x="745" y="663" text-anchor="middle" fill="#8b949e" font-size="10">@Valid · Bean Validation</text>
+  <text x="745" y="676" text-anchor="middle" fill="#8b949e" font-size="10">on all request bodies</text>
+
+  <rect x="860" y="630" width="120" height="56" rx="6" fill="#21262d" stroke="#ffa657" stroke-width="1.5"/>
+  <text x="920" y="648" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="600">Logging</text>
+  <text x="920" y="663" text-anchor="middle" fill="#8b949e" font-size="10">@Slf4j on all</text>
+  <text x="920" y="676" text-anchor="middle" fill="#8b949e" font-size="10">services/controllers</text>
+</svg>
+  </div>
+</div>
+
+</div><!-- .page -->
+</body>
+</html>
